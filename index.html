@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>END PREDICTOR // Traffic Shaping & Telemetry Optimizer</title>
+    
+    <!-- Meta Tags for SEO and UI Styling -->
+    <meta name="description" content="An advanced network telemetry and traffic shaping optimization dashboard following the Arknights: Endfield motif. Visualizes Box-Behnken Design and Response Surface Methodology.">
+    <meta name="theme-color" content="#090a0c">
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Plotly.js for high-fidelity 3D Response Surface visualizations -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js" charset="utf-8"></script>
+    
+    <!-- Lucide Icons for clean, tactical iconography -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.321.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- HEADER -->
+        <header class="header" id="app-header">
+            <div class="header-logo">
+                <div class="logo-icon">EP</div>
+                <div class="logo-text">END PREDICTOR</div>
+                <span class="logo-sub">NET-TELEMETRY</span>
+            </div>
+            
+            <div class="header-status">
+                <div class="status-item">
+                    <span class="status-indicator blink"></span>
+                    <span>OVS KERNEL: ONLINE</span>
+                </div>
+                <div class="status-item">
+                    <span class="status-indicator orange blink"></span>
+                    <span>SIMULATOR: ACTIVE</span>
+                </div>
+                <div class="status-item">
+                    <span class="text-muted">LOC-SEC:</span>
+                    <span style="color: var(--accent-orange);">F:\TELEMETRIX</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- MAIN GRID -->
+        <main class="main-grid">
+            
+            <!-- SIDEBAR: CONTROLS & EMULATION -->
+            <aside class="sidebar">
+                
+                <!-- Panel 1: Simulation Factors -->
+                <section class="endfield-panel" id="panel-factors">
+                    <div class="panel-header">
+                        <h2 class="panel-title">System Factors</h2>
+                        <span class="panel-subtitle">INPUTS</span>
+                    </div>
+                    <div class="panel-body">
+                        
+                        <!-- Factor 1: Shaping Rate -->
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Shaping Rate (X1)</span>
+                                <span class="control-val" id="val-shaping">55 Mbps</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="input-shaping" min="10" max="100" value="55" step="1">
+                            </div>
+                            <div class="slider-limits">
+                                <span>10 Mbps</span>
+                                <span>100 Mbps</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Factor 2: Burst Size -->
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Burst Size (X2)</span>
+                                <span class="control-val" id="val-burst">105 KB</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="input-burst" min="10" max="200" value="105" step="1">
+                            </div>
+                            <div class="slider-limits">
+                                <span>10 KB</span>
+                                <span>200 KB</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Factor 3: Polling Interval -->
+                        <div class="control-group">
+                            <div class="control-label">
+                                <span>Polling Interval (X3)</span>
+                                <span class="control-val" id="val-polling">5.5 s</span>
+                            </div>
+                            <div class="slider-container">
+                                <input type="range" id="input-polling" min="1" max="10" value="5.5" step="0.1">
+                            </div>
+                            <div class="slider-limits">
+                                <span>1.0 s</span>
+                                <span>10.0 s</span>
+                            </div>
+                        </div>
+                        
+                        <div class="hazard-divider"></div>
+                        
+                        <div style="font-size: 10px; color: var(--text-muted); line-height: 1.4; font-family: var(--font-mono);">
+                            Adjusting these sliders uses the fitted Response Surface Methodology (RSM) quadratic model to calculate the expected responses in real-time.
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Panel 2: Emulation Engine -->
+                <section class="endfield-panel" id="panel-engine">
+                    <div class="panel-header">
+                        <h2 class="panel-title">Emulation Engine</h2>
+                        <span class="panel-subtitle">CONTROL</span>
+                    </div>
+                    <div class="panel-body" style="gap: 12px;">
+                        <button class="btn-endfield" id="btn-run-simulation">
+                            <i data-lucide="play" style="width: 14px; height: 14px;"></i>
+                            Run Emulation
+                        </button>
+                        
+                        <button class="btn-endfield secondary" id="btn-export-csv">
+                            <i data-lucide="download" style="width: 14px; height: 14px;"></i>
+                            Export CSV
+                        </button>
+                        
+                        <!-- Drag and drop zone -->
+                        <div class="file-upload-zone" id="file-upload-zone">
+                            <i data-lucide="upload-cloud" class="upload-icon"></i>
+                            <span class="upload-text">Drag & Drop <span>telemetry_results.csv</span> or click to import</span>
+                            <input type="file" id="csv-file-input" accept=".csv" style="display: none;">
+                        </div>
+                    </div>
+                </section>
+                
+            </aside>
+            
+            <!-- MAIN CONTENT AREA -->
+            <div class="content-area">
+                
+                <!-- Row 1: Response Variables Cards -->
+                <section class="responses-summary">
+                    
+                    <!-- Card 1: Switch CPU -->
+                    <div class="response-card cpu" id="card-cpu">
+                        <div class="response-info">
+                            <span class="response-title">Switch CPU Util. (Y1)</span>
+                            <span class="response-value">
+                                <span id="resp-cpu-val">0.0</span>
+                                <span class="response-unit">%</span>
+                            </span>
+                        </div>
+                        <div class="response-gauge">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="32.5" cy="32.5" r="28"></circle>
+                                <circle class="gauge-fill" id="gauge-cpu-fill" cx="32.5" cy="32.5" r="28" stroke-dasharray="0, 175.9" transform="rotate(-90 32.5 32.5)"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 2: Telemetry Accuracy -->
+                    <div class="response-card accuracy" id="card-accuracy">
+                        <div class="response-info">
+                            <span class="response-title">Telemetry Accuracy (Y2)</span>
+                            <span class="response-value">
+                                <span id="resp-acc-val">0.0</span>
+                                <span class="response-unit">%</span>
+                            </span>
+                        </div>
+                        <div class="response-gauge">
+                            <svg class="gauge-svg">
+                                <circle class="gauge-bg" cx="32.5" cy="32.5" r="28"></circle>
+                                <circle class="gauge-fill" id="gauge-acc-fill" cx="32.5" cy="32.5" r="28" stroke-dasharray="0, 175.9" transform="rotate(-90 32.5 32.5)"></circle>
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <!-- Card 3: Induced Latency -->
+                    <div class="response-card latency" id="card-latency">
+                        <div class="response-info">
+                            <span class="response-title">Induced Latency (Y3)</span>
+                            <span class="response-value">
+                                <span id="resp-lat-val">0.0</span>
+                                <span class="response-unit">ms</span>
+                            </span>
+                        </div>
+                        <div class="response-gauge" style="display: flex; align-items: center; justify-content: center; width: 65px; height: 65px;">
+                            <i data-lucide="activity" style="color: var(--accent-orange); width: 32px; height: 32px; filter: drop-shadow(0 0 5px var(--accent-orange-glow));"></i>
+                        </div>
+                    </div>
+                    
+                </section>
+                
+                <!-- Row 2: Graph & Table -->
+                <div class="center-grid">
+                    
+                    <!-- Left: 3D Response Surface Visualizer -->
+                    <section class="endfield-panel" id="panel-plot">
+                        <div class="panel-header" style="padding: 8px 18px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                <h2 class="panel-title">Response Surface</h2>
+                                <div style="display: flex; gap: 10px; font-size: 10px; font-family: var(--font-mono);">
+                                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text-muted);">
+                                        <input type="radio" name="response-selector" value="Switch_CPU_Pct" checked style="accent-color: var(--accent-orange);"> CPU
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text-muted);">
+                                        <input type="radio" name="response-selector" value="Telemetry_Accuracy_Pct" style="accent-color: var(--accent-orange);"> ACCURACY
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 4px; cursor: pointer; color: var(--text-muted);">
+                                        <input type="radio" name="response-selector" value="Induced_Latency_Ms" style="accent-color: var(--accent-orange);"> LATENCY
+                                    </label>
+                                </div>
+                            </div>
+                            <span class="panel-subtitle">VISUALIZER</span>
+                        </div>
+                        <div class="panel-body" style="padding: 5px; position: relative;">
+                            <div id="plotly-chart" class="plot-container"></div>
+                        </div>
+                    </section>
+                    
+                    <!-- Right: BBD Run Matrix Table -->
+                    <section class="endfield-panel" id="panel-table">
+                        <div class="panel-header">
+                            <h2 class="panel-title">BBD Experiment Matrix</h2>
+                            <span class="panel-subtitle">15 RUNS</span>
+                        </div>
+                        <div class="panel-body" style="padding: 0;">
+                            <div class="table-container">
+                                <table class="bbd-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Run</th>
+                                            <th>Type</th>
+                                            <th>Shp (M)</th>
+                                            <th>Bst (K)</th>
+                                            <th>Pol (s)</th>
+                                            <th>CPU</th>
+                                            <th>Acc</th>
+                                            <th>Lat</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="bbd-table-body">
+                                        <!-- Dynamically generated rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+                    
+                </div>
+                
+                <!-- Row 3: Terminal Console -->
+                <section class="endfield-panel terminal-panel" id="panel-terminal">
+                    <div class="terminal-header">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <span class="terminal-dot"></span>
+                            <span>OVS CORE CONTROLLER SHELL (SYS-LOG)</span>
+                        </div>
+                        <span>TTY0 // TELEMETRIX-CORE</span>
+                    </div>
+                    <div class="terminal-body" id="terminal-body">
+                        <!-- Dynamically generated logs -->
+                    </div>
+                </section>
+                
+            </div>
+            
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
