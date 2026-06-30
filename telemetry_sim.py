@@ -30,7 +30,7 @@ if os.geteuid() != 0:
 
 try:
     from mininet.net import Mininet
-    from mininet.node import Controller, OVSSwitch
+    from mininet.node import RemoteController, OVSSwitch
     from mininet.link import TCLink
     from mininet.log import setLogLevel, info
 except ImportError:
@@ -159,7 +159,7 @@ def run_experiment(run_id, x1_coded, x2_coded, x3_coded):
     print("-> Initializing Mininet topology...")
     net = Mininet(topo=None, build=False, ipBase='10.0.0.0/8')
     
-    c0 = net.addController('c0', controller=Controller)
+    c0 = net.addController('c0', controller=RemoteController, ip='127.0.0.1', port=6653)
     s1 = net.addSwitch('s1', cls=OVSSwitch, failMode='standalone')
     h1 = net.addHost('h1', ip='10.0.0.1/24')
     h2 = net.addHost('h2', ip='10.0.0.2/24')
